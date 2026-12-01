@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>هروب الفأر | Mouse Escape</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            background-color: #1a261a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        #game-container {
+            position: relative;
+            width: 100%;
+            max-width: 850px;
+            aspect-ratio: 16 / 9;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 75%, #4CAF50 75%, #2E7D32 100%);
+            border: 4px solid #1b4332;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        #ui-layer {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: space-between;
+            color: #1b4332;
+            font-size: 22px;
+            font-weight: bold;
+            pointer-events: none;
+            text-shadow: 1px 1px 0px rgba(255,255,255,0.7);
+        }
+        #controls-hint {
+            position: absolute;
+            bottom: 10px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 30px;
+            color: rgba(255, 255, 255, 0.85);
+            font-size: 15px;
+            pointer-events: none;
+            font-weight: bold;
+        }
+        #overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+        #overlay h1 {
+            font-size: 36px;
+            margin-bottom: 10px;
+            color: #FFD166;
+        }
+        #overlay p {
+            font-size: 18px;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        button {
+            background-color: #FF6B6B;
+            color: white;
+            border: none;
+            padding: 12px 32px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+            transition: transform 0.1s;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        /* مناطق اللمس الشفافة */
+        .touch-zone {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 50%;
+            z-index: 5;
+        }
+        #right-zone {
+            right: 0;
+        }
+        #left-zone {
+            left: 0;
+        }
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <canvas id="gameCanvas" width="850" height="478"></canvas>
+    
+    <div id="ui-layer">
+        <div>النقاط: <span id="score">0</span></div>
+        <div>أعلى نتيجة: <span id="highScore">0</span></div>
+    </div>
+
+    <div id="controls-hint">
+        <span>👉 اضغط هنا (يمين): قفز ⬆️</span>
+        <span>👈 اضغط مع الاستمرار (يسار): انحناء ⬇️</span>
+    </div>
+
+    <!-- مناطق التحكم باللمس والماوس -->
+    <div id="right-zone" class="touch-zone"></div>
+    <div id="left-zone" class="touch-zone"></div>
+
+    <!-- شاشة البداية والنهاية -->
+    <div id="overlay">
+        <h1 id="overlay-title">🐭 هروب الفأر من القطة 🐱</h1>
+        <p id="overlay-desc">
+            اضغط على <b>الجهة اليمنى</b> من الشاشة للقفز فوق الصخور.<br>
+            اضغط مع الاستمرار على <b>الجهة اليسرى</b> للانحناء وتفادي الطيور!
+        </p>
+        <button id="start-btn">ابدأ اللعب</button>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const scoreEl = document.getElementById('score');
+    const highScoreEl = document.getElementById('highScore');
+    const overlay = document.getElementById('overlay');
+    const overlayTitle = document.getElementById('overlay-title');
+    const overlayDesc = document.getElementById('overlay-desc');
+    const startBtn = document.getElementById('start-btn');
+    const rightZone = document.getElementById('right-zone');
+    const leftZone = document.getElementById('left-zone');
+
+    // إعدادات اللعبة
+    const GROUND_Y = 360;
+    let isPlaying = false;
+    let score = 0;
+    let highScore = localStorage.getItem('mouseEscapeHighScore') || 0;
+    highScoreEl.textContent = highScore;
+    let gameSpeed = 6;
+    let frameCount = 0;
+
+    // كائن الفأر
+    const mouse = {
+        x: 200,
+        y: GROUND_Y,
+        normalWidth: 55,
+        normalHeight: 35,
+        duckWidth: 65,
+        duckHeight: 18,
+        width: 55,
+        height: 35,
+        vy: 0,
+        gravity: 0.75,
+        jumpPower: -14.5,
+        isGrounded: true,
+        isDucking: false,
+
+        jump() {
+            if (this.isGrounded && !this.isDucking) {
+                this.vy = this.jumpPower;
+                this.isGrounded = false;
+            }
+        },
+
+        duck(state) {
+            if (!this.isGrounded) return;
+            this.isDucking = state;
+            if (state) {
+                this.width = this.duckWidth;
+                this.height = this.duckHeight;
+                this.y = GROUND_Y + (this.normalHeight - this.duckHeight);
+            } else {
+                this.width = this.normalWidth;
+                this.height = this.normalHeight;
+                this.y = GROUND_Y;
+            }
+        },
+
+        update() {
+            if (!this.isGrounded) {
+                this.y += this.vy;
+                this.vy += this.gravity;
+                if (this.y >= GROUND_Y) {
+                    this.y = GROUND_Y;
+                    this.vy = 0;
+                    this.isGrounded = true;
+                }
+            }
+        },
+
+        draw() {
+            ctx.save();
+            // الذيل
+            ctx.strokeStyle = '#ff99ac';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(this.x, this.y + this.height - 8);
+            const tailWave = Math.sin(frameCount * 0.3) * 5;
+            ctx.quadraticCurveTo(this.x - 20, this.y + this.height - 15 + tailWave, this.x - 32, this.y + this.height - 5);
+            ctx.stroke();
+
+            // الجسم
+            ctx.fillStyle = '#8d99ae';
+            ctx.beginPath();
+            ctx.ellipse(this.x + this.width / 2, this.y + this.height / 2, this.width / 2, this.height / 2, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // الأذن
+            ctx.fillStyle = '#6c757d';
+            ctx.beginPath();
+            ctx.arc(this.x + this.width - 18, this.y + 4, this.isDucking ? 6 : 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#ffb3c1';
+            ctx.beginPath();
+            ctx.arc(this.x + this.width - 18, this.y + 4, this.isDucking ? 3 : 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // العين
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(this.x + this.width - 10, this.y + this.height / 2 - 2, 3, 0, Math.PI * 2);
+            ctx.fill();
+
+            // الأنف
+            ctx.fillStyle = '#ff4d6d';
+            ctx.beginPath();
+            ctx.arc(this.x + this.width, this.y + this.height / 2 + 2, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+    };
+
+    // كائن القطة المطاردة
+    const cat = {
+        x: 45,
+        y: GROUND_Y - 35,
+        width: 90,
+        height: 70,
+        draw() {
+            const bounce = Math.sin(frameCount * 0.25) * 4;
+            const cy = this.y + bounce;
+            ctx.save();
+
+            // الذيل
+            ctx.strokeStyle = '#e07a5f';
+            ctx.lineWidth = 6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(this.x + 10, cy + 35);
+            ctx.quadraticCurveTo(this.x - 25, cy + 10 - bounce * 2, this.x - 15, cy - 10);
+            ctx.stroke();
+
+            // الجسم
+            ctx.fillStyle = '#f28482';
+            ctx.beginPath();
+            ctx.ellipse(this.x + 40, cy + 40, 38, 24, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // الرأس
+            ctx.beginPath();
+            ctx.arc(this.x + 72, cy + 25, 22, 0, Math.PI * 2);
+            ctx.fill();
+
+            // الأذنان
+            ctx.beginPath();
+            ctx.moveTo(this.x + 58, cy + 10);
+            ctx.lineTo(this.x + 62, cy - 10);
+            ctx.lineTo(this.x + 72, cy + 5);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(this.x + 74, cy + 5);
+            ctx.lineTo(this.x + 84, cy - 10);
+            ctx.lineTo(this.x + 88, cy + 12);
+            ctx.fill();
+
+            // العين الغاضبة
+            ctx.fillStyle = '#ffd166';
+            ctx.beginPath();
+            ctx.arc(this.x + 82, cy + 22, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#000';
+            ctx.fillRect(this.x + 81, cy + 19, 2, 6);
+
+            // المخالب الأمامية
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.arc(this.x + 88, cy + 52, 7, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+    };
+
+    // العقبات والعشب
+    let obstacles = [];
+    let grassBlades = [];
+
+    for (let i = 0; i < 40; i++) {
+        grassBlades.push({
+            x: Math.random() * canvas.width,
+            y: GROUND_Y + 35 + Math.random() * 75,
+            height: 8 + Math.random() * 10
+        });
+    }
+
+    function spawnObstacle() {
+        const isBird = Math.random() > 0.5 && score > 50; // الطيور تظهر بعد 50 نقطة
+        if (isBird) {
+            obstacles.push({
+                type: 'bird',
+                x: canvas.width + 50,
+                y: GROUND_Y - 12, // ارتفاع يتطلب الانحناء لتفاديه
+                width: 45,
+                height: 25
+            });
+        } else {
+            obstacles.push({
+                type: 'rock',
+                x: canvas.width + 50,
+                y: GROUND_Y + 5,
+                width: 35,
+                height: 30
+            });
+        }
+    }
+
+    function drawEnvironment() {
+        // السحب
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        const cloudX = (canvas.width - (frameCount * 0.5) % (canvas.width + 200));
+        ctx.beginPath();
+        ctx.arc(cloudX, 80, 25, 0, Math.PI * 2);
+        ctx.arc(cloudX + 25, 75, 30, 0, Math.PI * 2);
+        ctx.arc(cloudX + 55, 80, 25, 0, Math.PI * 2);
+        ctx.fill();
+
+        // خط العشب العلوي
+        ctx.fillStyle = '#38b000';
+        ctx.fillRect(0, GROUND_Y + 32, canvas.width, 12);
+
+        // شفرات العشب المتحركة
+        ctx.strokeStyle = '#1b4332';
+        ctx.lineWidth = 2;
+        grassBlades.forEach(blade => {
+            blade.x -= gameSpeed;
+            if (blade.x < 0) blade.x = canvas.width;
+            ctx.beginPath();
+            ctx.moveTo(blade.x, blade.y);
+            ctx.lineTo(blade.x - 5, blade.y - blade.height);
+            ctx.stroke();
+        });
+    }
+
+    function updateObstacles() {
+        if (frameCount % Math.max(65, Math.floor(110 - gameSpeed * 3)) === 0) {
+            spawnObstacle();
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+            let obs = obstacles[i];
+            obs.x -= gameSpeed;
+
+            // رسم العقبة
+            if (obs.type === 'rock') {
+                ctx.fillStyle = '#6c757d';
+                ctx.beginPath();
+                ctx.moveTo(obs.x, obs.y + obs.height);
+                ctx.lineTo(obs.x + 10, obs.y);
+                ctx.lineTo(obs.x + obs.width - 8, obs.y + 5);
+                ctx.lineTo(obs.x + obs.width, obs.y + obs.height);
+                ctx.closePath();
+                ctx.fill();
+            } else {
+                // رسم طائر
+                ctx.fillStyle = '#d62828';
+                ctx.beginPath();
+                ctx.ellipse(obs.x + 22, obs.y + 12, 20, 10, 0, 0, Math.PI * 2);
+                ctx.fill();
+                // جناح متحرك
+                const wingY = Math.sin(frameCount * 0.4) * 12;
+                ctx.strokeStyle = '#9b2226';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(obs.x + 20, obs.y + 12);
+                ctx.lineTo(obs.x + 10, obs.y + 12 + wingY);
+                ctx.stroke();
+            }
+
+            // التحقق من التصادم (مع هامش تسامح بسيط لجعل اللعب عادلاً)
+            const padding = 5;
+            if (
+                mouse.x + padding < obs.x + obs.width - padding &&
+                mouse.x + mouse.width - padding > obs.x + padding &&
+                mouse.y + padding < obs.y + obs.height - padding &&
+                mouse.y + mouse.height - padding > obs.y + padding
+            ) {
+                gameOver();
+            }
+
+            // حذف العقبات التي خرجت من الشاشة
+            if (obs.x + obs.width < 0) {
+                obstacles.splice(i, 1);
+            }
+        }
+    }
+
+    function gameLoop() {
+        if (!isPlaying) return;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        frameCount++;
+
+        // زيادة النقاط والسرعة تدريجياً
+        if (frameCount % 6 === 0) {
+            score++;
+            scoreEl.textContent = score;
+            if (score % 100 === 0) {
+                gameSpeed += 0.5;
+            }
+        }
+
+        drawEnvironment();
+        mouse.update();
+        mouse.draw();
+        cat.draw();
+        updateObstacles();
+
+        requestAnimationFrame(gameLoop);
+    }
+
+    function startGame() {
+        isPlaying = true;
+        score = 0;
+        gameSpeed = 6;
+        frameCount = 0;
+        obstacles = [];
+        mouse.y = GROUND_Y;
+        mouse.vy = 0;
+        mouse.isGrounded = true;
+        mouse.duck(false);
+        scoreEl.textContent = '0';
+        overlay.classList.add('hidden');
+        gameLoop();
+    }
+
+    function gameOver() {
+        isPlaying = false;
+        if (score > highScore) {
+            highScore = score;
+            localStorage.setItem('mouseEscapeHighScore', highScore);
+            highScoreEl.textContent = highScore;
+        }
+        overlayTitle.textContent = '💥 أمسكت بك القطة!';
+        overlayDesc.innerHTML = `لقد حققت <b>${score}</b> نقطة.<br>هل يمكنك الصمود لفترة أطول؟`;
+        startBtn.textContent = 'العب مجدداً';
+        overlay.classList.remove('hidden');
+    }
+
+    // أحداث التحكم (اليمين للقفز، اليسار للانحناء)
+    const handleRightPress = (e) => {
+        e.preventDefault();
+        if (isPlaying) mouse.jump();
+    };
+
+    const handleLeftDown = (e) => {
+        e.preventDefault();
+        if (isPlaying) mouse.duck(true);
+    };
+
+    const handleLeftUp = (e) => {
+        e.preventDefault();
+        if (isPlaying) mouse.duck(false);
+    };
+
+    // دعم اللمس للهواتف
+    rightZone.addEventListener('touchstart', handleRightPress, { passive: false });
+    leftZone.addEventListener('touchstart', handleLeftDown, { passive: false });
+    leftZone.addEventListener('touchend', handleLeftUp, { passive: false });
+
+    // دعم الماوس للحواسيب
+    rightZone.addEventListener('mousedown', handleRightPress);
+    leftZone.addEventListener('mousedown', handleLeftDown);
+    leftZone.addEventListener('mouseup', handleLeftUp);
+    leftZone.addEventListener('mouseleave', handleLeftUp);
+
+    // دعم لوحة المفاتيح كخيار إضافي
+    window.addEventListener('keydown', (e) => {
+        if (!isPlaying) return;
+        if (e.code === 'ArrowUp' || e.code === 'Space' || e.code === 'ArrowRight') {
+            mouse.jump();
+        } else if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') {
+            mouse.duck(true);
+        }
+    });
+
+    window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') {
+            mouse.duck(false);
+        }
+    });
+
+    startBtn.addEventListener('click', startGame);
+</script>
+
+</body>
+</html>
