@@ -1,688 +1,89 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>هروب الفأر من القطة</title>
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-touch-callout: none;
-        }
-
-        html, body {
-            width: 100%;
-            height: 100%;
-            background-color: #121c14;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            overflow: hidden;
-            font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
-            touch-action: none;
-        }
-
-        #game-box {
-            position: relative;
-            width: 96vw;
-            max-width: 900px;
-            height: 75vh;
-            max-height: 520px;
-            border-radius: 14px;
-            overflow: hidden;
-            border: 3px solid #2d6a4f;
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.65);
-            background: #87ceeb;
-        }
-
-        canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-        }
-
-        #hud {
-            position: absolute;
-            top: 12px;
-            left: 16px;
-            right: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            z-index: 10;
-            pointer-events: none;
-            font-weight: 800;
-            font-size: clamp(15px, 2.5vw, 22px);
-            color: #081c15;
-            text-shadow: 0 1px 3px rgba(255, 255, 255, 0.85);
-        }
-
-        #zones {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            z-index: 5;
-        }
-
-        .zone {
-            width: 50%;
-            height: 100%;
-            display: flex;
-            align-items: flex-end;
-            padding: 12px 16px;
-            pointer-events: none;
-        }
-
-        #right-zone {
-            justify-content: flex-start;
-        }
-
-        #left-zone {
-            justify-content: flex-end;
-        }
-
-        .zone-tag {
-            background: rgba(0, 0, 0, 0.35);
-            color: #ffffff;
-            font-size: clamp(12px, 1.8vw, 15px);
-            font-weight: 700;
-            padding: 5px 12px;
-            border-radius: 20px;
-            backdrop-filter: blur(2px);
-        }
-
-        #menu-screen {
-            position: absolute;
-            inset: 0;
-            z-index: 20;
-            background: rgba(8, 28, 21, 0.78);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            padding: 20px;
-            color: #ffffff;
-        }
-
-        #menu-screen.hidden {
-            display: none;
-        }
-
-        #menu-title {
-            font-size: clamp(24px, 4.5vw, 38px);
-            color: #ffd166;
-            margin-bottom: 12px;
-        }
-
-        #menu-desc {
-            font-size: clamp(14px, 2.2vw, 18px);
-            line-height: 1.7;
-            max-width: 520px;
-            margin-bottom: 24px;
-            color: #edf2f4;
-        }
-
-        #play-btn {
-            background: #ef476f;
-            color: #ffffff;
-            border: none;
-            border-radius: 999px;
-            padding: 12px 36px;
-            font-size: clamp(16px, 2.5vw, 22px);
-            font-weight: 800;
-            cursor: pointer;
-            box-shadow: 0 6px 20px rgba(239, 71, 111, 0.45);
-            transition: transform 0.12s ease, background 0.15s ease;
-            touch-action: manipulation;
-        }
-
-        #play-btn:hover {
-            background: #d6335c;
-        }
-
-        #play-btn:active {
-            transform: scale(0.95);
-        }
-    </style>
-</head>
-<body>
-
-<div id="game-box">
-    <canvas id="canvas"></canvas>
-
-    <div id="hud">
-        <div>النقاط: <span id="score-val">0</span></div>
-        <div>الأفضل: <span id="best-val">0</span></div>
-    </div>
-
-    <div id="zones">
-        <div id="right-zone" class="zone">
-            <span class="zone-tag">يمين: قفز ⬆️</span>
-        </div>
-        <div id="left-zone" class="zone">
-            <span class="zone-tag">يسار: انحناء ⬇️</span>
-        </div>
-    </div>
-
-    <div id="menu-screen">
-        <h1 id="menu-title">🐭 هروب الفأر من القطة 🐱</h1>
-        <p id="menu-desc">
-            اضغط في <strong>الجهة اليمنى</strong> للقفز فوق الحجارة.<br>
-            اضغط واستمر في <strong>الجهة اليسرى</strong> لكي ينحني الفأر ويهبط رأسه تحت الطيور.
-        </p>
-        <button id="play-btn" type="button">ابدأ اللعب</button>
-    </div>
-</div>
-
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Cinder Hollow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&family=Cinzel:wght@700&display=swap" rel="stylesheet">
+<style>
+/* Layout: one full-bleed canvas. World drawn in logical units (scaled to fit), HUD and touch controls in CSS px.
+   Look: dark blue cave, teal moss, warm ember light. Single committed night palette, defined in JS. */
+:root { --bg: #070b17; --fg: #e6efe9; --accent: #ff9a4a; color-scheme: dark; }
+html { box-sizing: border-box; height: 100%; }
+body {
+  margin: 0; height: 100%; background: var(--bg); color: var(--fg); overflow: hidden;
+  font-family: Cairo, system-ui, sans-serif; -webkit-user-select: none; user-select: none;
+}
+#c { display: block; width: 100%; height: 100%; touch-action: none; outline: none; -webkit-tap-highlight-color: transparent; }
+</style>
+<canvas id="c" role="img" aria-label="Cinder Hollow: a cave adventure prototype. Explore, fight, unlock dash and double jump, defeat the Ember Warden." tabindex="0"></canvas>
 <script>
 (function () {
-    const canvas = document.getElementById('canvas');
-    const ctx = canvas.getContext('2d');
-    const scoreVal = document.getElementById('score-val');
-    const bestVal = document.getElementById('best-val');
-    const menuScreen = document.getElementById('menu-screen');
-    const menuTitle = document.getElementById('menu-title');
-    const menuDesc = document.getElementById('menu-desc');
-    const playBtn = document.getElementById('play-btn');
-    const gameBox = document.getElementById('game-box');
+'use strict';
+var cv = document.getElementById('c'), ctx = cv.getContext('2d');
+var reduce = false;
+try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+var coarse = false;
+try { coarse = matchMedia('(pointer: coarse)').matches; } catch (e) {}
 
-    // أبعاد منطقية ثابتة لحسابات فيزياء دقيقة على كل الشاشات
-    const LOGICAL_W = 900;
-    const LOGICAL_H = 500;
-    const GROUND_Y = 375;
+/* ---------- helpers ---------- */
+var rnd = function (a, b) { return a + Math.random() * (b - a); };
+var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+var lerp = function (a, b, t) { return a + (b - a) * t; };
+var sgn = function (v) { return v < 0 ? -1 : 1; };
+function hash(x, y) { var h = (Math.imul(x, 73856093) ^ Math.imul(y, 19349663)) >>> 0; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; return (h % 10000) / 10000; }
+function ov(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
 
-    let dpr = 1;
-    let state = 'IDLE'; // 'IDLE' | 'PLAYING' | 'GAMEOVER'
-    let score = 0;
-    let bestScore = 0;
-    let speed = 6.5;
-    let tick = 0;
-    let nextObstacleIn = 70;
-    let animId = null;
+/* ---------- sizing ---------- */
+var cssW = 800, cssH = 400, dpr = 1, S = 2, VW = 400, VH = 200;
+function resize() {
+  var r = cv.getBoundingClientRect();
+  cssW = Math.max(240, r.width || innerWidth); cssH = Math.max(200, r.height || innerHeight);
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+  S = clamp(Math.min(cssW / 560, cssH / 340), 0.5, 3.2);
+  VW = cssW / S; VH = cssH / S;
+}
+window.addEventListener('resize', resize);
+if (window.ResizeObserver) { try { new ResizeObserver(resize).observe(cv); } catch (e) {} }
+resize();
 
-    try {
-        bestScore = parseInt(localStorage.getItem('mouse_cat_best_v2') || '0', 10) || 0;
-    } catch (e) {
-        bestScore = 0;
-    }
-    bestVal.textContent = bestScore;
+/* ---------- level ---------- */
+var TS = 32, MW = 146, MH = 40;
+var map = new Uint8Array(MW * MH).fill(1);
+function T(x, y) { if (x < 0 || y < 0 || x >= MW || y >= MH) return 1; return map[y * MW + x]; }
+function setT(x, y, v) { if (x >= 0 && y >= 0 && x < MW && y < MH) map[y * MW + x] = v; }
+function carve(x, y, w, h) { for (var j = y; j < y + h; j++) for (var i = x; i < x + w; i++) setT(i, j, 0); }
+function solid(x, y, w, h) { for (var j = y; j < y + h; j++) for (var i = x; i < x + w; i++) setT(i, j, 1); }
+// Mossy Hollow
+carve(2, 22, 40, 10);
+solid(10, 28, 5, 1); solid(20, 26, 4, 1); solid(30, 28, 6, 1);
+solid(12, 22, 2, 2); solid(27, 22, 3, 1); solid(37, 22, 2, 3);
+carve(42, 28, 9, 4);
+// Cinder Depths + spike pit (needs dash)
+carve(50, 16, 30, 16);
+solid(56, 16, 3, 2); solid(66, 16, 4, 3);
+carve(62, 32, 7, 4);
+for (var sx = 62; sx < 69; sx++) setT(sx, 35, 2);
+// shaft up to Lantern Roost
+carve(74, 4, 6, 28);
+solid(74, 29, 3, 1); solid(77, 26, 3, 1); solid(74, 23, 3, 1); solid(77, 20, 3, 1); solid(74, 17, 3, 1);
+// Lantern Roost + wall (needs double jump)
+carve(76, 4, 32, 10);
+solid(100, 8, 2, 6);
+solid(88, 4, 3, 2); solid(94, 4, 2, 1);
+// tunnel + Ember Hall (boss)
+carve(108, 10, 5, 4);
+carve(113, 4, 28, 10);
+var DOOR = { x: 112, y: 10, h: 4 };
+function setDoor(v) { for (var j = 0; j < DOOR.h; j++) setT(DOOR.x, DOOR.y + j, v); }
 
-    const mouse = {
-        x: 230,
-        y: GROUND_Y,
-        w: 58,
-        h: 36,
-        normW: 58,
-        normH: 36,
-        duckW: 68,
-        duckH: 18,
-        vy: 0,
-        gravity: 0.78,
-        jumpForce: -14.8,
-        grounded: true,
-        ducking: false,
-
-        reset() {
-            this.x = 230;
-            this.y = GROUND_Y;
-            this.w = this.normW;
-            this.h = this.normH;
-            this.vy = 0;
-            this.grounded = true;
-            this.ducking = false;
-        },
-
-        jump() {
-            if (state !== 'PLAYING') return;
-            if (this.grounded && !this.ducking) {
-                this.vy = this.jumpForce;
-                this.grounded = false;
-            }
-        },
-
-        setDuck(active) {
-            if (state !== 'PLAYING') {
-                this.ducking = false;
-                return;
-            }
-            if (active && this.grounded) {
-                this.ducking = true;
-                this.w = this.duckW;
-                this.h = this.duckH;
-                this.y = GROUND_Y + (this.normH - this.duckH);
-            } else if (!active) {
-                this.ducking = false;
-                this.w = this.normW;
-                this.h = this.normH;
-                if (this.grounded) {
-                    this.y = GROUND_Y;
-                }
-            }
-        },
-
-        update() {
-            if (!this.grounded) {
-                this.y += this.vy;
-                this.vy += this.gravity;
-                if (this.y >= GROUND_Y) {
-                    this.y = GROUND_Y;
-                    this.vy = 0;
-                    this.grounded = true;
-                    if (this.ducking) {
-                        this.w = this.duckW;
-                        this.h = this.duckH;
-                        this.y = GROUND_Y + (this.normH - this.duckH);
-                    }
-                }
-            }
-        },
-
-        draw() {
-            ctx.save();
-            const tailLift = this.ducking ? -2 : Math.sin(tick * 0.35) * 6;
-
-            // الذيل
-            ctx.strokeStyle = '#ff8fa3';
-            ctx.lineWidth = 3.5;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(this.x + 2, this.y + this.h - 6);
-            ctx.quadraticCurveTo(this.x - 22, this.y + this.h - 16 + tailLift, this.x - 34, this.y + this.h - 6);
-            ctx.stroke();
-
-            // الجسم
-            ctx.fillStyle = '#adb5bd';
-            ctx.beginPath();
-            ctx.ellipse(this.x + this.w / 2, this.y + this.h / 2, this.w / 2, this.h / 2, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // الأذنان
-            ctx.fillStyle = '#6c757d';
-            ctx.beginPath();
-            ctx.arc(this.x + this.w - 18, this.y + (this.ducking ? 3 : 4), this.ducking ? 5 : 9, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#ffb3c1';
-            ctx.beginPath();
-            ctx.arc(this.x + this.w - 18, this.y + (this.ducking ? 3 : 4), this.ducking ? 2.5 : 5, 0, Math.PI * 2);
-            ctx.fill();
-
-            // العين
-            ctx.fillStyle = '#111';
-            ctx.beginPath();
-            ctx.arc(this.x + this.w - 10, this.y + this.h * 0.42, 3.2, 0, Math.PI * 2);
-            ctx.fill();
-
-            // الأنف
-            ctx.fillStyle = '#ff4d6d';
-            ctx.beginPath();
-            ctx.arc(this.x + this.w + 1, this.y + this.h * 0.55, 3.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.restore();
-        }
-    };
-
-    const cat = {
-        x: 52,
-        y: GROUND_Y - 34,
-        draw() {
-            const hop = state === 'PLAYING' ? Math.sin(tick * 0.28) * 5 : 0;
-            const cy = this.y + hop;
-
-            ctx.save();
-            // الذيل
-            ctx.strokeStyle = '#d96b43';
-            ctx.lineWidth = 6;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(this.x + 8, cy + 34);
-            ctx.quadraticCurveTo(this.x - 26, cy + 6 - hop, this.x - 16, cy - 12);
-            ctx.stroke();
-
-            // الجسم
-            ctx.fillStyle = '#f4845f';
-            ctx.beginPath();
-            ctx.ellipse(this.x + 42, cy + 38, 38, 23, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            // الرأس
-            ctx.beginPath();
-            ctx.arc(this.x + 74, cy + 23, 21, 0, Math.PI * 2);
-            ctx.fill();
-
-            // الأذنان
-            ctx.beginPath();
-            ctx.moveTo(this.x + 60, cy + 8);
-            ctx.lineTo(this.x + 64, cy - 11);
-            ctx.lineTo(this.x + 73, cy + 4);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.beginPath();
-            ctx.moveTo(this.x + 76, cy + 4);
-            ctx.lineTo(this.x + 86, cy - 11);
-            ctx.lineTo(this.x + 90, cy + 10);
-            ctx.closePath();
-            ctx.fill();
-
-            // العين
-            ctx.fillStyle = '#ffe66d';
-            ctx.beginPath();
-            ctx.arc(this.x + 83, cy + 20, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#000';
-            ctx.fillRect(this.x + 82, cy + 17, 2, 6);
-
-            // الكف الأمامية
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath();
-            ctx.arc(this.x + 88, cy + 48, 7, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.restore();
-        }
-    };
-
-    let obstacles = [];
-    const grass = [];
-    for (let i = 0; i < 45; i++) {
-        grass.push({
-            x: (i * 22) % LOGICAL_W,
-            y: GROUND_Y + 42 + ((i * 17) % 72),
-            h: 8 + (i % 9)
-        });
-    }
-
-    function resizeCanvas() {
-        const rect = gameBox.getBoundingClientRect();
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.max(1, Math.floor(rect.width * dpr));
-        canvas.height = Math.max(1, Math.floor(rect.height * dpr));
-        ctx.setTransform(
-            canvas.width / LOGICAL_W,
-            0,
-            0,
-            canvas.height / LOGICAL_H,
-            0,
-            0
-        );
-    }
-
-    function drawScene() {
-        // السماء
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y + 36);
-        skyGrad.addColorStop(0, '#6ec6ff');
-        skyGrad.addColorStop(1, '#e3f2fd');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, LOGICAL_W, GROUND_Y + 36);
-
-        // غيوم
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-        const c1 = LOGICAL_W - ((tick * 0.45) % (LOGICAL_W + 220));
-        ctx.beginPath();
-        ctx.arc(c1, 82, 24, 0, Math.PI * 2);
-        ctx.arc(c1 + 24, 76, 30, 0, Math.PI * 2);
-        ctx.arc(c1 + 52, 82, 24, 0, Math.PI * 2);
-        ctx.fill();
-
-        // أرضية العشب
-        const groundGrad = ctx.createLinearGradient(0, GROUND_Y + 36, 0, LOGICAL_H);
-        groundGrad.addColorStop(0, '#52b788');
-        groundGrad.addColorStop(1, '#1b4332');
-        ctx.fillStyle = groundGrad;
-        ctx.fillRect(0, GROUND_Y + 36, LOGICAL_W, LOGICAL_H - (GROUND_Y + 36));
-
-        // شريط العشب العلوي
-        ctx.fillStyle = '#40916c';
-        ctx.fillRect(0, GROUND_Y + 32, LOGICAL_W, 10);
-
-        // حشيش متحرك
-        ctx.strokeStyle = '#081c15';
-        ctx.lineWidth = 2;
-        for (let i = 0; i < grass.length; i++) {
-            const g = grass[i];
-            if (state === 'PLAYING') {
-                g.x -= speed;
-                if (g.x < -10) g.x = LOGICAL_W + 10;
-            }
-            ctx.beginPath();
-            ctx.moveTo(g.x, g.y);
-            ctx.lineTo(g.x - 4, g.y - g.h);
-            ctx.stroke();
-        }
-    }
-
-    function spawnObstacle() {
-        const canSpawnBird = score >= 40;
-        const isBird = canSpawnBird && Math.random() < 0.45;
-
-        if (isBird) {
-            // طائر منخفض يجبر اللاعب على الانحناء (يهبط رأسه) لتفاديه
-            obstacles.push({
-                kind: 'bird',
-                x: LOGICAL_W + 40,
-                y: GROUND_Y - 10,
-                w: 46,
-                h: 24
-            });
-        } else {
-            // حجرة على الأرض يقفز فوقها الفأر
-            obstacles.push({
-                kind: 'rock',
-                x: LOGICAL_W + 40,
-                y: GROUND_Y + 6,
-                w: 36,
-                h: 30
-            });
-        }
-
-        const minGap = Math.max(58, Math.floor(96 - speed * 2.5));
-        nextObstacleIn = minGap + Math.floor(Math.random() * 35);
-    }
-
-    function updateAndDrawObstacles() {
-        if (state === 'PLAYING') {
-            nextObstacleIn--;
-            if (nextObstacleIn <= 0) {
-                spawnObstacle();
-            }
-        }
-
-        for (let i = obstacles.length - 1; i >= 0; i--) {
-            const o = obstacles[i];
-            if (state === 'PLAYING') {
-                o.x -= speed;
-            }
-
-            if (o.kind === 'rock') {
-                ctx.fillStyle = '#5c677d';
-                ctx.beginPath();
-                ctx.moveTo(o.x, o.y + o.h);
-                ctx.lineTo(o.x + 11, o.y);
-                ctx.lineTo(o.x + o.w - 7, o.y + 5);
-                ctx.lineTo(o.x + o.w, o.y + o.h);
-                ctx.closePath();
-                ctx.fill();
-            } else {
-                // طائر
-                ctx.fillStyle = '#d62828';
-                ctx.beginPath();
-                ctx.ellipse(o.x + o.w / 2, o.y + o.h / 2, 21, 10, 0, 0, Math.PI * 2);
-                ctx.fill();
-
-                const wingOffset = Math.sin(tick * 0.45) * 11;
-                ctx.strokeStyle = '#9d0208';
-                ctx.lineWidth = 4;
-                ctx.beginPath();
-                ctx.moveTo(o.x + 22, o.y + 10);
-                ctx.lineTo(o.x + 10, o.y + 10 + wingOffset);
-                ctx.stroke();
-            }
-
-            // كشف الاصطدام
-            if (state === 'PLAYING') {
-                const pad = 6;
-                const hit =
-                    mouse.x + pad < o.x + o.w - pad &&
-                    mouse.x + mouse.w - pad > o.x + pad &&
-                    mouse.y + pad < o.y + o.h - pad &&
-                    mouse.y + mouse.h - pad > o.y + pad;
-
-                if (hit) {
-                    endGame();
-                    return;
-                }
-            }
-
-            if (o.x + o.w < -60) {
-                obstacles.splice(i, 1);
-            }
-        }
-    }
-
-    function loop() {
-        tick++;
-        drawScene();
-
-        if (state === 'PLAYING') {
-            mouse.update();
-            if (tick % 6 === 0) {
-                score++;
-                scoreVal.textContent = score;
-                if (score % 100 === 0) {
-                    speed = Math.min(13.5, speed + 0.45);
-                }
-            }
-        }
-
-        updateAndDrawObstacles();
-        mouse.draw();
-        cat.draw();
-
-        animId = requestAnimationFrame(loop);
-    }
-
-    function startGame() {
-        score = 0;
-        speed = 6.5;
-        tick = 0;
-        nextObstacleIn = 65;
-        obstacles = [];
-        mouse.reset();
-        scoreVal.textContent = '0';
-        state = 'PLAYING';
-        menuScreen.classList.add('hidden');
-    }
-
-    function endGame() {
-        state = 'GAMEOVER';
-        mouse.setDuck(false);
-        if (score > bestScore) {
-            bestScore = score;
-            bestVal.textContent = bestScore;
-            try {
-                localStorage.setItem('mouse_cat_best_v2', String(bestScore));
-            } catch (e) {}
-        }
-        menuTitle.textContent = '💥 لحقت بك القطة!';
-        menuDesc.innerHTML = 'جمعت <strong>' + score + '</strong> نقطة.<br>اضغط على الزر لتبدأ جولة جديدة.';
-        playBtn.textContent = 'ابدأ اللعب من جديد';
-        menuScreen.classList.remove('hidden');
-    }
-
-    // زر البداية فقط هو الذي يشغل اللعبة
-    playBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        startGame();
-    });
-
-    // تحديد هل النقطة في الجهة اليمنى أو اليسرى من منطقة اللعب
-    function isRightSide(clientX) {
-        const rect = gameBox.getBoundingClientRect();
-        return (clientX - rect.left) >= rect.width / 2;
-    }
-
-    // تحكم اللمس (موبايل / تابلت)
-    let leftTouchId = null;
-
-    gameBox.addEventListener('touchstart', function (e) {
-        if (state !== 'PLAYING') return;
-        for (let i = 0; i < e.changedTouches.length; i++) {
-            const t = e.changedTouches[i];
-            if (isRightSide(t.clientX)) {
-                mouse.jump();
-            } else {
-                leftTouchId = t.identifier;
-                mouse.setDuck(true);
-            }
-        }
-    }, { passive: true });
-
-    gameBox.addEventListener('touchend', function (e) {
-        for (let i = 0; i < e.changedTouches.length; i++) {
-            const t = e.changedTouches[i];
-            if (t.identifier === leftTouchId) {
-                leftTouchId = null;
-                mouse.setDuck(false);
-            }
-        }
-    }, { passive: true });
-
-    gameBox.addEventListener('touchcancel', function () {
-        leftTouchId = null;
-        mouse.setDuck(false);
-    });
-
-    // تحكم الماوس (ميكرو / لابتوب)
-    let mouseLeftHeld = false;
-
-    gameBox.addEventListener('mousedown', function (e) {
-        if (state !== 'PLAYING' || e.button !== 0) return;
-        if (isRightSide(e.clientX)) {
-            mouse.jump();
-        } else {
-            mouseLeftHeld = true;
-            mouse.setDuck(true);
-        }
-    });
-
-    window.addEventListener('mouseup', function () {
-        if (mouseLeftHeld) {
-            mouseLeftHeld = false;
-            mouse.setDuck(false);
-        }
-    });
-
-    // دعم الكيبورد كخيار إضافي في الميكرو
-    window.addEventListener('keydown', function (e) {
-        if (state !== 'PLAYING') return;
-        if (e.code === 'ArrowUp' || e.code === 'Space' || e.code === 'ArrowRight') {
-            e.preventDefault();
-            mouse.jump();
-        } else if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') {
-            e.preventDefault();
-            mouse.setDuck(true);
-        }
-    });
-
-    window.addEventListener('keyup', function (e) {
-        if (e.code === 'ArrowDown' || e.code === 'ArrowLeft') {
-            mouse.setDuck(false);
-        }
-    });
-
-    window.addEventListener('resize', resizeCanvas);
-    resizeCanvas();
-    loop();
-})();
-</script>
-
-</body>
-</html>
+var benches = [
+  { x: 5 * TS + 16, y: 32 * TS }, { x: 52 * TS + 16, y: 32 * TS }, { x: 86 * TS + 16, y: 14 * TS }
+];
+var altars = [
+  { x: 55 * TS + 16, y: 32 * TS, kind: 'dash', got: false },
+  { x: 90 * TS + 16, y: 14 * TS, kind: 'wings', got: false }
+];
+var spawnList = [
+  ['c', 14, 32], ['c', 24, 32], ['c', 36, 32], ['c', 12, 28], ['c', 32, 28], ['f', 28, 25],
+  ['c', 58, 32], ['c', 72, 32], ['f', 58, 22], ['f', 70, 20], ['f', 76, 22], ['f', 78, 12],
+  ['c', 93, 14], ['c', 97, 14], ['c', 105, 14],
